@@ -1,0 +1,54 @@
+import requests
+
+location = str(input("Enter The Location: ")).strip()
+api_key = "YOUR API KEY"
+url = f"https://api.openweathermap.org/data/2.5/weather?q={location}&units=metric&appid={api_key}"
+
+response = requests.get(url)
+
+if response.status_code == 200:
+    data = response.json()
+
+    # Declare Variables
+    description = data['weather'][0]['description'].title()
+    temp = round(data['main']['temp'], 2)
+    feels_like = data['main']['feels_like']
+    visibility = data['visibility'] / 1000
+    wind_speed = data['wind']['speed']
+    clouds = data['clouds']['all']
+    country = data['sys']['country']
+
+
+    # Visibility Status
+    if visibility >= 8:
+        visibility_status = f"Excellent ({round(visibility, 1)} kms)"
+
+    elif visibility >= 4 and visibility < 8:
+        visibility_status = f"Good ({round(visibility, 1)} kms)"
+
+    elif visibility >= 1 and visibility < 4:
+        visibility_status = f"Moderate ({round(visibility, 1)} kms)"
+
+    elif visibility >= 0.5 and visibility < 1:
+        visibility_status = f"Poor ({round(visibility, 1)} kms)"
+
+    elif visibility < 0.5:
+        visibility_status = f"Very Poor ({round(visibility, 1)} kms)"
+
+
+    # Cloud Status
+    if clouds >= 0 and clouds <= 10:
+        clouds_status = "Clear skies. Cloud cover is minimal."
+    
+    elif clouds >= 11 and clouds <= 40:
+        clouds_status = "Partly cloudy. The sun may be visible."
+
+    elif clouds >= 41 and clouds <= 80:
+        clouds_status = "Mostly cloudy. Expect overcast conditions."
+
+    elif clouds >= 81 and clouds <= 100:
+        clouds_status = "Overcast. The sky is completely covered in clouds."
+
+    print(f"The Weather Report For {location}, {country}\nOverall: {description}\nTemperature: {temp} Celsius\nFeels Like: {feels_like} Celsius\nVisibility Status: {visibility_status}\nClouds Status: {clouds_status}")
+else:
+    print("Invalid Location.")
